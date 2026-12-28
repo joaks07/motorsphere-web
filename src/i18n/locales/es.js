@@ -204,7 +204,7 @@ export default {
   "standings.temporada.aria": "Temporada",
   "standings.temporada.errorArchivo": "No se pudo cargar esa temporada. Prueba otra vez en un momento.",
   "standings.temporada.sinArchivoTitulo": "Sin clasificación de {anio}",
-  "standings.temporada.sinArchivoDetalle": "No tenemos la tabla final de esta categoría para ese año. El campeón está en la pestaña Histórico.",
+  "standings.temporada.sinArchivoDetalle": "No tenemos la tabla final de esta categoría para ese año.",
   "standings.temporada.sinParrillaTitulo": "Parrilla {anio} aún sin publicar",
   "standings.temporada.sinParrillaDetalle": "Aparecerá aquí en cuanto la lista de inscritos de la categoría esté confirmada.",
   "standings.temporada.parrilla": "Parrilla {anio}",

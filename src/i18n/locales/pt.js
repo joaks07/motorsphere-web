@@ -192,7 +192,7 @@ export default {
   "standings.temporada.aria": "Temporada",
   "standings.temporada.errorArchivo": "Não foi possível carregar essa temporada. Tente de novo daqui a pouco.",
   "standings.temporada.sinArchivoTitulo": "Sem classificação de {anio}",
-  "standings.temporada.sinArchivoDetalle": "Não temos a tabela final desta categoria para esse ano. O campeão está no separador Histórico.",
+  "standings.temporada.sinArchivoDetalle": "Não temos a tabela final desta categoria para esse ano.",
   "standings.temporada.sinParrillaTitulo": "Grelha de {anio} ainda não publicada",
   "standings.temporada.sinParrillaDetalle": "Vai aparecer aqui assim que a lista de inscritos da categoria estiver confirmada.",
   "standings.temporada.parrilla": "Grelha de {anio}",

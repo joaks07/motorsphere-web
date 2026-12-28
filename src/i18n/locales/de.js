@@ -192,7 +192,7 @@ export default {
   "standings.temporada.aria": "Saison",
   "standings.temporada.errorArchivo": "Diese Saison konnte nicht geladen werden. Versuche es gleich noch einmal.",
   "standings.temporada.sinArchivoTitulo": "Keine Tabelle für {anio}",
-  "standings.temporada.sinArchivoDetalle": "Für dieses Jahr fehlt uns die Abschlusstabelle dieser Kategorie. Den Champion findest du im Tab Historie.",
+  "standings.temporada.sinArchivoDetalle": "Für dieses Jahr fehlt uns die Abschlusstabelle dieser Kategorie.",
   "standings.temporada.sinParrillaTitulo": "Starterfeld {anio} noch nicht veröffentlicht",
   "standings.temporada.sinParrillaDetalle": "Es erscheint hier, sobald die Nennliste der Kategorie feststeht.",
   "standings.temporada.parrilla": "Starterfeld {anio}",

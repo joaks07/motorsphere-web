@@ -192,7 +192,7 @@ export default {
   "standings.temporada.aria": "Season",
   "standings.temporada.errorArchivo": "That season couldn't be loaded. Try again in a moment.",
   "standings.temporada.sinArchivoTitulo": "No {anio} standings",
-  "standings.temporada.sinArchivoDetalle": "We don't have this category's final table for that year. The champion is in the History tab.",
+  "standings.temporada.sinArchivoDetalle": "We don't have this category's final table for that year.",
   "standings.temporada.sinParrillaTitulo": "{anio} grid not published yet",
   "standings.temporada.sinParrillaDetalle": "It will show up here as soon as the category's entry list is confirmed.",
   "standings.temporada.parrilla": "{anio} grid",
