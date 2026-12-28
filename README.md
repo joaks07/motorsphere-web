@@ -27,6 +27,10 @@ Las cuentas, las noticias y los pagos son opcionales: sin sus variables de entor
 
 `TEMPORADA.md` explica cómo se cierra una temporada y se abre la siguiente. Los comentarios que citan `LANZAMIENTO.md` o `MONETIZACION.md` se refieren a notas internas que no se publican.
 
+## Colaborar
+
+La guía está en [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés). Puedes escribir en español o en inglés.
+
 ## Licencia
 
 El **código** tiene licencia [GNU AGPL 3.0 o posterior](LICENSE): se puede usar, modificar y redistribuir, y quien ofrezca una versión modificada, también como servicio web, tiene que publicar su código con la misma licencia.
