@@ -407,7 +407,7 @@ export const TEAM_PROFILES = {
       { year:2021, note:"Primera victoria — Bubba Wallace en Talladega" },
       { year:2026, note:"Tyler Reddick continúa la progresión del equipo" },
     ]},
-  "Team Penske@NASCAR": { founded:1972, base:"Mooresville, Carolina del Norte, EE.UU.", champ:{ pilots:3, constructors:0 },
+  "Team Penske@NASCAR": { founded:1972, base:"Mooresville, Carolina del Norte, EE.UU.", champ:{ pilots:5, constructors:0 },
     drivers2026:["Logano","Blaney"], stats2026:{ wins:3, podiums:7, pts:0 },
     history:[
       { year:1972, note:"Fundación por Roger Penske" },
@@ -453,7 +453,7 @@ export const TEAM_PROFILES = {
       { year:2021, note:"Inicio de la era dominante del GR010 Hybrid" },
       { year:2026, note:"Sigue como referencia del Hypercar tras la llegada de rivales" },
     ]},
-  "Ferrari AF Corse": { founded:2000, base:"Maranello, Italia", champ:{ pilots:0, constructors:1 },
+  "Ferrari AF Corse": { founded:2000, base:"Maranello, Italia", champ:{ pilots:1, constructors:1 },
     drivers2026:["Pier Guidi / Calado (#51)"], stats2026:{ wins:2, podiums:4, pts:0 },
     history:[
       { year:2000, note:"Fundación del equipo cliente oficial de Ferrari" },
@@ -467,7 +467,7 @@ export const TEAM_PROFILES = {
       { year:2022, note:"Debut del 9X8, hypercar sin alerón trasero" },
       { year:2026, note:"Théo Pourchaire se incorpora como nueva apuesta joven" },
     ]},
-  "Porsche Penske Motorsport": { founded:2021, base:"Mannheim, Alemania", champ:{ pilots:0, constructors:0 },
+  "Porsche Penske Motorsport": { founded:2021, base:"Mannheim, Alemania", champ:{ pilots:1, constructors:0 },
     drivers2026:["Estre (#5)","Lotterer (#5)","L. Vanthoor (#6)"], stats2026:{ wins:1, podiums:3, pts:0 },
     history:[
       { year:2021, note:"Porsche se asocia con Penske para su regreso al Hypercar" },
