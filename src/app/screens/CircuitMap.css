@@ -1,0 +1,95 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   MOTORSPHERE · CircuitMap — overrides de Leaflet para encajar con el design
+   system "Technical Precision & Trackside Grit" (angular, sin radius, hairline).
+   Solo se carga en el chunk de la pantalla Mapa (import perezoso).
+   ════════════════════════════════════════════════════════════════════════════ */
+
+.ms-leaflet-wrap, .ms-leaflet-wrap .leaflet-container {
+  background: var(--c-bg);
+  font-family: var(--font-body);
+}
+.ms-leaflet-wrap * { border-radius: 0 !important; }
+
+/* ── Fondo oscuro ───────────────────────────────────────────────────────────
+   OpenStreetMap solo publica un mapa claro, y la app es oscura: sin esto, el
+   mapa sería un rectángulo blanco deslumbrante en medio de una interfaz negra.
+   Se invierte y se gira el tono 180°, que devuelve el agua a azul en vez de
+   dejarla naranja, y se bajan brillo y saturación para que el fondo no compita
+   con los marcadores de colores, que son lo que hay que mirar.
+
+   El filtro va SOLO en el panel de tiles: aplicado al mapa entero invertiría
+   también los marcadores, los popups y los controles. */
+[data-theme="dark"] .ms-leaflet-wrap .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92) contrast(0.88) saturate(0.55);
+}
+
+/* Controles de zoom */
+.leaflet-control-zoom { border: 1px solid var(--c-line) !important; box-shadow: none !important; }
+.leaflet-control-zoom a {
+  background: var(--c-surface) !important; color: var(--c-text) !important;
+  border-bottom: 1px solid var(--c-line) !important;
+}
+.leaflet-control-zoom a:hover { background: var(--c-surface3) !important; }
+
+/* Atribución */
+.leaflet-control-attribution {
+  background: rgba(18,20,22,.7) !important; color: var(--c-textMuted) !important;
+  font-size: 9px !important; border: 1px solid var(--c-line) !important;
+}
+.leaflet-control-attribution a { color: var(--c-textDim) !important; }
+
+/* Popups */
+.leaflet-popup-content-wrapper {
+  background: var(--c-surface3) !important; color: var(--c-text) !important;
+  border: 1px solid var(--c-line) !important; box-shadow: 0 12px 32px rgba(0,0,0,.5) !important;
+  padding: 0 !important;
+}
+.leaflet-popup-content { margin: 0 !important; width: auto !important; }
+.leaflet-popup-tip { background: var(--c-surface3) !important; border: 1px solid var(--c-line) !important; }
+.leaflet-popup-close-button {
+  color: var(--c-textDim) !important; font-size: 18px !important; top: 6px !important; right: 6px !important;
+}
+.leaflet-popup-close-button:hover { color: var(--c-text) !important; background: none !important; }
+
+/* Tarjeta dentro del popup */
+.ms-circuit-popup { width: 248px; font-family: var(--font-body); }
+.ms-circuit-popup-img {
+  /* relative para que el crédito de la foto, que va en absolute abajo, se
+     ancle a la imagen y no al popup entero. */
+  position: relative;
+  width: 100%; height: 110px; background: var(--c-surface2);
+  display: flex; align-items: center; justify-content: center;
+  border-bottom: 1px solid var(--c-line); color: var(--c-textMuted);
+}
+.ms-circuit-popup-body { padding: 12px 14px; }
+.ms-circuit-popup-ficha {
+  width: 100%; margin-top: 8px; padding: 8px; cursor: pointer;
+  font-size: 11px; font-weight: 700; letter-spacing: .03em;
+  color: var(--c-gold); background: transparent; border: 1px solid var(--c-gold);
+}
+.ms-circuit-popup-ficha:hover { background: rgba(242,202,80,.1); }
+.ms-circuit-popup-title { font-family: var(--font-display); font-style: italic; font-weight: 700; font-size: 15px; line-height: 1.2; }
+.ms-circuit-popup-sub { font-size: 11px; color: var(--c-textDim); margin-top: 3px; }
+.ms-circuit-popup-cats { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.ms-circuit-popup-cat { font-size: 9px; font-weight: 700; letter-spacing: .03em; padding: 2px 6px; color: #0a0a0a; }
+.ms-circuit-popup-row { font-size: 11px; color: var(--c-textDim); margin-top: 6px; display: flex; justify-content: space-between; gap: 8px; }
+.ms-circuit-popup-row b { color: var(--c-text); font-family: var(--font-mono); font-weight: 600; }
+.ms-circuit-popup-actions { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.ms-circuit-popup-actions a, .ms-circuit-popup-actions button {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 11px; font-weight: 700; padding: 7px 10px; cursor: pointer;
+  font-family: inherit; text-decoration: none; border: 1px solid var(--c-line);
+  background: var(--c-surface2); color: var(--c-text);
+}
+.ms-circuit-popup-actions a.primary { background:var(--c-goldSurface); color: var(--c-onGold); border-color: var(--c-goldSurface); }
+.ms-circuit-popup-actions button:hover, .ms-circuit-popup-actions a:hover { background: var(--c-surface); }
+
+/* Marcador "tú estás aquí" */
+.ms-user-marker { width: 14px; height: 14px; background: var(--c-blue, #60a5fa); border: 2px solid #fff; box-shadow: 0 0 0 4px rgba(96,165,250,.3); }
+
+/* Cluster */
+.ms-cluster-icon {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  background: var(--c-surface3); border: 2px solid var(--c-gold); color: var(--c-gold);
+  font-family: var(--font-mono); font-weight: 700; font-size: 12px;
+}

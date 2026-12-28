@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.motorsphere.twa",
+      "sha256_cert_fingerprints": [
+        "05:B8:C0:34:78:8F:7B:03:AD:44:AC:15:CF:AA:23:E1:CB:A0:F2:7C:29:02:23:AA:6D:E9:D2:1F:83:39:5B:63"
+      ]
+    }
+  }
+]

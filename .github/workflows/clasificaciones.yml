@@ -1,0 +1,193 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  Repaso semanal de todas las series
+#
+#  Ejecuta todos los scripts de datos contra Wikipedia (clasificaciones,
+#  resultados por carrera, inscritos, calendario, parrillas, retirados) y, si
+#  hay algo nuevo:
+#    · Resultados y clasificaciones se publican directamente en master si los
+#      tests pasan: cada tabla solo se escribe si cuadra con los totales
+#      oficiales, y lo que no cuadra se avisa en el issue «Datos que no
+#      cuadran».
+#    · Calendario, parrillas, inscritos, retirados y dibujos van a un PR para
+#      revisarlos: son texto libre de Wikipedia sin nada con qué cuadrarlo.
+#    · Si los tests fallan o scripts/vigilar-texto.mjs ve textos nuevos raros
+#      (o demasiados de golpe), los resultados también van al PR.
+#
+#  El trabajo del día a día lo hace resultados.yml cada hora; este repaso
+#  recoge lo que se le escape (correcciones de Wikipedia días después,
+#  sanciones) y todo lo que no son resultados.
+#
+#  REQUISITO del PR de respaldo: en Settings → Actions → General hay que
+#  activar «Allow GitHub Actions to create and approve pull requests».
+#
+#  COSTE: un par de minutos, una vez por semana.
+# ════════════════════════════════════════════════════════════════════════════
+name: Datos semanales
+
+on:
+  schedule:
+    # Lunes a las 06:00 UTC: la mayoría de campeonatos corre en domingo, así
+    # que para entonces Wikipedia ya tiene los resultados del fin de semana.
+    - cron: "0 6 * * 1"
+  # Para poder lanzarlo a mano desde la pestaña Actions sin esperar al lunes.
+  workflow_dispatch:
+
+# Publicar en master (o, si fallan los tests, abrir un PR) y avisar en un
+# issue de lo que no cuadra.
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+# Una sola escritura en master a la vez, también con la de cada hora.
+concurrency:
+  group: datos-master
+  cancel-in-progress: false
+
+env:
+  # Resultados y clasificaciones: cada tabla se escribe solo si cuadra con los
+  # totales oficiales, así que se publican sin revisión.
+  RESULTADOS: src/data/standings.auto.js src/data/raceResults.gt.js
+  # El resto es texto libre de Wikipedia (nombres de carreras, circuitos,
+  # pilotos, equipos) sin un total con el que comprobarlo: un vandalismo en la
+  # página llegaría tal cual a la app. Esto sigue pasando por un PR.
+  RESTO: src/data/inscritos.auto.js src/data/calendario.auto.js src/data/parrillas.auto.js src/data/retirados.auto.js src/data/trazadosJuego.js public/trazados/juego
+
+jobs:
+  proponer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Catálogo del Fantasy en Supabase
+        # Precios y fines de semana de la semana que empieza, con los datos que
+        # ya están en master (los revisados). Solo si existen los dos secretos
+        # del repositorio: SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY.
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "Sin secretos de Supabase: no se carga el catálogo."
+            exit 0
+          fi
+          npm ci --no-audit --no-fund
+          node scripts/cargar-catalogo-supabase.mjs
+
+      - name: Inscritos por ronda
+        # Quién corre cada ronda, para que el Fantasy no deje fichar a quien
+        # no corre. Si falla, se sigue: la propuesta de clasificaciones no
+        # depende de esto.
+        run: node scripts/actualizar-inscritos.mjs || true
+
+      - name: Calendario de la temporada que viene
+        # Los calendarios provisionales cambian durante el invierno. Si falla
+        # o salen muy pocas carreras, no escribe y se sigue con lo demás.
+        run: node scripts/actualizar-calendario.mjs --escribir || true
+
+      - name: Parrillas de la temporada que viene
+        # Las listas de inscritos se completan durante el invierno. Una serie
+        # que falla conserva lo que tenía; si falla todo, se sigue.
+        run: node scripts/actualizar-parrillas.mjs --escribir || true
+
+      - name: Pilotos retirados
+        # Según la entradilla de su artículo de Wikipedia. Si falla, se
+        # conserva la lista anterior.
+        run: node scripts/actualizar-retirados.mjs --escribir || true
+
+      - name: Dibujos de circuitos para el juego
+        # Una tanda por semana: OpenStreetMap no admite descargas masivas y
+        # el script para solo en el primer 429. Lo ya dibujado se salta.
+        run: node scripts/actualizar-fichas-circuitos.mjs --juego --escribir || true
+
+      - name: Resultados por carrera (GT, fórmulas, motos)
+        # Lo que puntúa solo el Fantasy y la porra de DTM, GTWC, F2, F3, FREC,
+        # Formula E, Porsche Supercup, Super Formula, WorldSBK y Rookies Cup.
+        # Solo reescribe las series cuyas posiciones cuadran con los totales
+        # oficiales; las demás conservan lo que había.
+        run: node scripts/resultados-por-carrera.mjs 2>&1 | tee resultados.log || true
+
+      - name: Proponer desde Wikipedia
+        # El script sale con 1 cuando hay desviaciones, y eso no es un fallo
+        # del job: es su respuesta. Lo que decide si hay PR es el diff.
+        run: |
+          set +e
+          node scripts/comprobar-standings.mjs --proponer > propuesta.md
+          cat propuesta.md
+          cat propuesta.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: ¿Hay algo nuevo?
+        id: cambios
+        run: |
+          # status y no diff: los dibujos nuevos son ficheros sin seguimiento.
+          [ -n "$(git status --porcelain -- $RESULTADOS)" ] && R=true || R=false
+          [ -n "$(git status --porcelain -- $RESTO)" ] && O=true || O=false
+          echo "resultados=$R" >> "$GITHUB_OUTPUT"
+          echo "resto=$O" >> "$GITHUB_OUTPUT"
+          echo "resultados=$R resto=$O"
+
+      - name: Tests
+        id: tests
+        if: steps.cambios.outputs.resultados == 'true' || steps.cambios.outputs.resto == 'true'
+        continue-on-error: true
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: ¿Texto con pinta de nombre?
+        id: vigilar
+        if: steps.cambios.outputs.resultados == 'true'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node scripts/vigilar-texto.mjs | tee -a resultados.log
+
+      - name: Publicar resultados en master
+        # Solo resultados y clasificaciones, con los tests en verde y sin
+        # textos raros.
+        if: steps.cambios.outputs.resultados == 'true' && steps.tests.outcome == 'success' && steps.vigilar.outcome == 'success'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $RESULTADOS
+          git commit -m "Datos semanales: resultados y clasificaciones"
+          for intento in 1 2 3; do
+            git pull --rebase origin master && git push origin HEAD:master && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Lo demás, en un pull request
+        # Calendario, parrillas, inscritos, retirados y dibujos: a revisar. Y
+        # también los resultados si los tests fallan con ellos.
+        if: steps.cambios.outputs.resto == 'true' || (steps.cambios.outputs.resultados == 'true' && (steps.tests.outcome != 'success' || steps.vigilar.outcome != 'success'))
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTS: ${{ steps.tests.outcome }}
+          VIGILAR: ${{ steps.vigilar.outcome }}
+        run: |
+          RAMA=datos/semanales
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$RAMA"
+          git add $RESTO
+          if [ "$TESTS" != "success" ] || [ "$VIGILAR" = "failure" ]; then git add $RESULTADOS; fi
+          git commit -m "Datos semanales: calendario, parrillas, inscritos y retirados"
+          git push --force origin "$RAMA"
+          TITULO="Datos semanales: calendario, parrillas, inscritos y retirados"
+          [ "$VIGILAR" = "failure" ] && TITULO="Datos semanales: texto a revisar"
+          [ "$TESTS" != "success" ] && TITULO="Datos semanales: los tests fallan, revisar"
+          if [ "$(gh pr view "$RAMA" --json state --jq .state 2>/dev/null)" = "OPEN" ]; then
+            gh pr edit "$RAMA" --title "$TITULO" --body-file propuesta.md
+          else
+            gh pr create --head "$RAMA" --title "$TITULO" --body-file propuesta.md
+          fi
+
+      - name: Avisar de lo que no cuadra
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/avisar-bloqueos.sh propuesta.md resultados.log

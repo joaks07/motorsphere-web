@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Generador de la imagen social · Motorsphere</title>
+<!--
+  Genera public/og-image.png (1200×630), la tarjeta que se ve al compartir el
+  enlace en WhatsApp, X, Facebook o LinkedIn.
+
+  POR QUÉ UNA PÁGINA Y NO UN SCRIPT DE NODE: hace falta rasterizar texto con las
+  fuentes de la marca, y Node no dibuja texto sin una dependencia nativa pesada.
+  El navegador ya sabe hacerlo.
+
+  CÓMO USARLO
+    1. npm run dev
+    2. abrir http://localhost:5173/../scripts/og-image.html  — o simplemente
+       arrastrar este archivo al navegador, con la salvedad de que entonces las
+       fuentes de la marca no cargan y se usan las del sistema.
+    3. pulsar «Descargar» y dejar el PNG en public/og-image.png
+
+  Si se cambia el texto, hay que actualizar también og:image:alt en index.html.
+-->
+<style>
+  body{margin:0;background:#0e1013;color:#e2e2e5;font:15px/1.6 system-ui,sans-serif;
+       display:flex;flex-direction:column;align-items:center;gap:18px;padding:28px}
+  canvas{max-width:100%;height:auto;border:1px solid #2b2e31}
+  button{padding:10px 18px;font:600 14px system-ui;background:#f2ca50;color:#121416;
+         border:none;cursor:pointer}
+  p{color:#8b7e60;max-width:620px;text-align:center;margin:0}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@1,700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@700&display=swap">
+</head>
+<body>
+  <canvas id="c" width="1200" height="630"></canvas>
+  <button id="d">Descargar og-image.png</button>
+  <p>Déjalo en <code>public/og-image.png</code>. Las medidas y el peso los
+     comprueba <code>src/data/__tests__/seo.test.js</code>.</p>
+
+<script type="module">
+const W = 1200, H = 630;
+const c = document.getElementById("c");
+const x = c.getContext("2d");
+
+function dibuja() {
+  x.fillStyle = "#121416"; x.fillRect(0, 0, W, H);
+  // Un bloque plano de acento en vez de una rejilla: la rejilla multiplicaba
+  // por seis el peso del PNG (543 kB contra 93 kB) sin aportar nada.
+  x.fillStyle = "rgba(242,202,80,.055)"; x.fillRect(W - 430, 0, 430, H);
+  x.fillStyle = "#f2ca50"; x.fillRect(0, 0, 12, H);
+
+  x.fillStyle = "#f2ca50";
+  x.font = '600 25px "Inter", system-ui, sans-serif';
+  x.letterSpacing = "7px";
+  x.fillText("EL HUB DEL MOTORSPORT", 86, 150);
+  x.letterSpacing = "0px";
+
+  x.fillStyle = "#ffffff";
+  x.font = 'italic 700 118px "Archivo Narrow", system-ui, sans-serif';
+  x.letterSpacing = "3px";
+  x.fillText("MOTORSPHERE", 82, 272);
+  x.letterSpacing = "0px";
+
+  x.fillStyle = "#c9c2b8";
+  x.font = '400 34px "Inter", system-ui, sans-serif';
+  x.fillText("F1 · MotoGP · NASCAR · IndyCar · WEC", 86, 344);
+  x.fillText("y 18 categorías más, en un solo sitio", 86, 394);
+
+  let px = 86;
+  for (const [n, l] of [["23", "CATEGORÍAS"], ["155", "CARRERAS"], ["6", "IDIOMAS"]]) {
+    x.fillStyle = "#f2ca50";
+    x.font = '700 56px "JetBrains Mono", ui-monospace, monospace';
+    x.fillText(n, px, 524);
+    const w = x.measureText(n).width;
+    x.fillStyle = "#8b7e60";
+    x.font = '600 19px "Inter", system-ui, sans-serif';
+    x.letterSpacing = "3px";
+    x.fillText(l, px, 556);
+    x.letterSpacing = "0px";
+    px += Math.max(w, x.measureText(l).width) + 78;
+  }
+
+  x.fillStyle = "#8b7e60";
+  x.font = '400 24px "Inter", system-ui, sans-serif';
+  x.fillText("motorsphere.vercel.app", 86, 596);
+}
+
+await document.fonts.ready;   // sin esto se dibuja con la fuente de respaldo
+dibuja();
+
+document.getElementById("d").onclick = () => {
+  const a = document.createElement("a");
+  a.download = "og-image.png";
+  a.href = c.toDataURL("image/png");
+  a.click();
+};
+</script>
+</body>
+</html>

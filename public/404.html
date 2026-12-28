@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página no encontrada · MOTORSPHERE</title>
+<meta name="description" content="Esta dirección no existe en Motorsphere. Vuelve al hub para ver clasificaciones, calendario y fichas de las 23 categorías.">
+<!-- Una página de error no debe salir en los buscadores. -->
+<meta name="robots" content="noindex, follow">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+ /* Mismos colores y tipografía que las páginas legales: es HTML estático, sin
+    React ni fuentes externas, para que cargue aunque falle todo lo demás. */
+ :root{color-scheme:dark}
+ body{margin:0;background:#121416;color:#e2e2e5;
+      font:16px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif;
+      min-height:100vh;display:flex;align-items:center;justify-content:center}
+ .w{max-width:560px;padding:40px 20px;text-align:center}
+ .codigo{font:700 86px/1 ui-monospace,"SFMono-Regular",Consolas,monospace;
+         color:#f2ca50;letter-spacing:4px;margin:0}
+ h1{font-size:23px;margin:14px 0 10px;letter-spacing:.5px}
+ p{color:#c9c2b8;margin:0 0 26px}
+ .acciones{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+ a.btn{display:inline-block;padding:11px 20px;text-decoration:none;font-size:14px;
+       font-weight:600;border:1px solid #2b2e31;color:#e2e2e5;background:#1b1e21}
+ a.primario{background:#f2ca50;color:#121416;border-color:#f2ca50}
+ a.btn:hover{border-color:#f2ca50}
+ .pie{margin-top:30px;font-size:12px;color:#8b7e60;line-height:1.7}
+ .pie a{color:#8b7e60}
+ @media (prefers-color-scheme:light){
+   :root{color-scheme:light}
+   body{background:#f8fafc;color:#16181a}
+   p{color:#4b5159} a.btn{background:#fff;border-color:#dfe3e8;color:#16181a}
+   a.primario{background:#f2ca50;color:#16181a;border-color:#f2ca50}
+   .pie,.pie a{color:#6b7280}
+ }
+</style>
+</head>
+<body>
+  <div class="w">
+    <p class="codigo">404</p>
+    <h1>Esta dirección no existe</h1>
+    <p>Puede que el enlace esté mal escrito o que la página se haya movido.
+       Todo Motorsphere cuelga de la portada.</p>
+    <div class="acciones">
+      <a class="btn primario" href="/">Ir al hub</a>
+      <a class="btn" href="/?screen=calendar">Ver el calendario</a>
+    </div>
+    <p class="pie">
+      Proyecto independiente · No asociado con FIA, Formula One, Dorna Sports,
+      NASCAR LLC ni ninguna otra organización de motorsport.<br>
+      <a href="/privacidad.html">Privacidad</a> ·
+      <a href="/terminos.html">Términos</a> ·
+      <a href="/cookies.html">Cookies</a>
+    </p>
+  </div>
+</body>
+</html>

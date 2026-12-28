@@ -1,0 +1,19 @@
+# Configuración de Netlify. En Vercel no hace falta nada: detecta api/ solo.
+[build]
+  command = "npm run build"
+  publish = "dist"
+  functions = "api"
+
+# El cliente llama siempre a /api/news; en Netlify eso hay que redirigirlo a la
+# ruta real de las funciones.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200
+
+# SPA: cualquier ruta desconocida devuelve index.html para que el enrutado del
+# cliente funcione. Va después del redirect de /api para no capturarlo.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

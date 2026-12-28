@@ -1,0 +1,135 @@
+# ════════════════════════════════════════════════════════════════════════════
+#  Resultados al acabar cada día de carreras
+#
+#  Una vez al día, al acabar el viernes, el sábado y el domingo,
+#  scripts/resultados-pendientes.mjs mira el calendario: las series con alguna
+#  sesión que da puntos (carrera, sprint, o una clasificación con puntos como
+#  la de F2/F3 del viernes) acabada en los últimos tres días y todavía sin
+#  resultados van a Wikipedia, todas en la misma ejecución y solo esas. Si los
+#  datos han cambiado y los tests pasan, se publican directamente en master
+#  (Vercel despliega solo). Lo que Wikipedia aún no tenga se vuelve a pedir al
+#  día siguiente, y lo que quede lo recoge el repaso semanal del lunes.
+#
+#  LA RED DE SEGURIDAD: cada tabla se escribe solo si cuadra con los totales
+#  oficiales (resultados por carrera) o no tiene bloqueos (clasificaciones); lo
+#  que no cuadra no se escribe y se avisa en un issue. Los textos nuevos
+#  (pilotos, equipos, carreras) pasan por scripts/vigilar-texto.mjs: si alguno
+#  no parece un nombre o llegan demasiados, va a un PR en vez de publicarse.
+#  Y nada se sube si fallan los tests.
+#
+#  COSTE: tres ejecuciones por semana, ~3 minutos cada una cuando hay que
+#  publicar (instalar y pasar los tests).
+# ════════════════════════════════════════════════════════════════════════════
+name: Resultados
+
+on:
+  schedule:
+    # 04:00 UTC del sábado, domingo y lunes: el final del viernes, el sábado
+    # y el domingo también en América (una carrera nocturna de EE. UU. acaba
+    # pasada la medianoche UTC). El repaso semanal va después, a las 06:00
+    # del lunes.
+    - cron: "0 4 * * 6,0,1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+# Una sola escritura en master a la vez, también con la propuesta semanal.
+concurrency:
+  group: datos-master
+  cancel-in-progress: false
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: ¿Qué ha corrido?
+        id: pendientes
+        run: node scripts/resultados-pendientes.mjs
+
+      - name: Resultados por carrera
+        if: steps.pendientes.outputs.cats != ''
+        env:
+          CATS: ${{ steps.pendientes.outputs.cats }}
+        run: node scripts/resultados-por-carrera.mjs "--cat=$CATS" 2>&1 | tee resultados.log || true
+
+      - name: Clasificaciones
+        if: steps.pendientes.outputs.series != ''
+        env:
+          SERIES: ${{ steps.pendientes.outputs.series }}
+        run: |
+          set +e
+          node scripts/comprobar-standings.mjs --proponer "--serie=$SERIES" > propuesta.md
+          cat propuesta.md
+          cat propuesta.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: ¿Hay datos nuevos?
+        id: marcar
+        if: steps.pendientes.outputs.cats != ''
+        run: node scripts/resultados-pendientes.mjs --marcar
+
+      - name: Tests
+        if: steps.marcar.outputs.cambios == 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+
+      - name: ¿Texto con pinta de nombre?
+        # Los números cuadran con los totales; los textos nuevos (pilotos,
+        # equipos, carreras) se miran aquí. Si algo es raro, va a un PR.
+        id: vigilar
+        if: steps.marcar.outputs.cambios == 'true'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          node scripts/vigilar-texto.mjs | tee -a resultados.log
+
+      - name: Publicar en master
+        if: steps.marcar.outputs.cambios == 'true' && steps.vigilar.outcome == 'success'
+        env:
+          NUEVAS: ${{ steps.marcar.outputs.nuevas }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data/standings.auto.js src/data/raceResults.gt.js scripts/resultados-vistos.json
+          git commit -m "Resultados: $NUEVAS"
+          for intento in 1 2 3; do
+            git pull --rebase origin master && git push origin HEAD:master && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Texto raro, a un pull request
+        if: steps.marcar.outputs.cambios == 'true' && steps.vigilar.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUEVAS: ${{ steps.marcar.outputs.nuevas }}
+        run: |
+          RAMA=datos/resultados-revisar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$RAMA"
+          git add src/data/standings.auto.js src/data/raceResults.gt.js scripts/resultados-vistos.json
+          git commit -m "Resultados: $NUEVAS (texto a revisar)"
+          git push --force origin "$RAMA"
+          { echo "Resultados de $NUEVAS con texto que no se ha publicado solo:"; echo '```'; cat resultados.log; echo '```'; } > cuerpo.md
+          if [ "$(gh pr view "$RAMA" --json state --jq .state 2>/dev/null)" = "OPEN" ]; then
+            gh pr edit "$RAMA" --body-file cuerpo.md
+          else
+            gh pr create --head "$RAMA" --title "Resultados: texto a revisar" --body-file cuerpo.md
+          fi
+
+      - name: Avisar de lo que no cuadra
+        if: steps.pendientes.outputs.cats != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/avisar-bloqueos.sh propuesta.md resultados.log

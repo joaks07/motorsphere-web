@@ -1,0 +1,155 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   MOTORSPHERE · Estilos globales — "Technical Precision & Trackside Grit"
+   Las variables --c-* y --font-* las inyecta theme.js desde los tokens.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* Fuentes auto-hosteadas — eliminada dependencia de Google Fonts CDN (GDPR) */
+
+*, *::before, *::after { box-sizing: border-box; }
+*  { border-radius: 0; }                 /* angular / mecánico */
+
+html, body, #root { height: 100%; margin: 0; padding: 0; }
+
+/* Los controles de formulario no heredan fuente por defecto. Antes esto se
+   resolvía con font:"inherit" inline en cada botón/input, pero mezclar el
+   shorthand `font` con `fontWeight` dinámico en el mismo style dispara el
+   warning de React "updating fontWeight when conflicting property font is
+   set" en cada re-render. Una sola regla CSS lo resuelve globalmente. */
+button, input, select, textarea, kbd { font: inherit; }
+
+body {
+  font-family: var(--font-body, system-ui, sans-serif);
+  background: var(--c-bg, #121416);
+  color: var(--c-text, #e2e2e5);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Rejilla blueprint de telemetría (aplicar a contenedores con .ms-grid-bg) */
+.ms-grid-bg {
+  background-image:
+    linear-gradient(rgba(128,128,128,0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(128,128,128,0.045) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--c-textMuted, #4d4635); }
+::-webkit-scrollbar-thumb:hover { background: var(--c-textDim, #99907c); }
+
+/* Accesibilidad: foco visible en oro */
+:focus-visible { outline: 2px solid var(--c-gold, #f2ca50); outline-offset: 2px; }
+
+/* Movimiento reducido — por preferencia del sistema o por ajuste del usuario
+   (panel de personalización → clase ms-reduce-motion en <html>) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+.ms-reduce-motion *, .ms-reduce-motion *::before, .ms-reduce-motion *::after {
+  animation-duration: .01ms !important; transition-duration: .01ms !important;
+}
+
+/* ── Utilidades tipográficas ─────────────────────────────────────────────── */
+.ms-display { font-family: var(--font-display); font-style: italic; letter-spacing: -.01em; }
+.ms-mono    { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.ms-label   { font-size: 11px; font-weight: 700; letter-spacing: .05em;
+              text-transform: uppercase; color: var(--c-textDim); }
+.ms-truncate{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Microinteracciones ──────────────────────────────────────────────────── */
+@keyframes ms-pulse   { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+@keyframes ms-fade    { from { opacity: 0; transform: translateY(4px) } to { opacity: 1; transform: none } }
+@keyframes ms-flash   { 0% { background: var(--c-gold) } 100% { background: transparent } }
+@keyframes ms-shimmer { 0% { background-position: 200% 0 } 100% { background-position: -200% 0 } }
+.ms-pulse   { animation: ms-pulse 1.2s ease-in-out infinite; }
+.ms-fade    { animation: ms-fade .18s ease-out; }
+.ms-flash   { animation: ms-flash .6s ease-out; }     /* flash dorado al cambiar de posición */
+.ms-shimmer {
+  background: linear-gradient(90deg, var(--c-surface2) 25%, var(--c-surface3) 50%, var(--c-surface2) 75%);
+  background-size: 200% 100%;
+  animation: ms-shimmer 1.6s infinite linear;
+}
+
+/* ── Área táctil mínima para pestañas ─────────────────────────────────────── */
+/* Amplía el alto del área pulsable de los [role="tab"] (medidos en ~21px en
+   móvil) sin tocar su tamaño visual ni su ancho, para no solapar pestañas
+   vecinas en filas horizontales apretadas. Acerca el objetivo táctil al
+   mínimo de 24px de WCAG 2.5.8 sin rediseñar cada pantalla individualmente. */
+[role="tab"] { position: relative; }
+[role="tab"]::before {
+  content: "";
+  position: absolute;
+  top: -6px; bottom: -6px; left: 0; right: 0;
+}
+
+/* ── Crosshair / marco blueprint (clase utilitaria) ──────────────────────── */
+.ms-xhair { position: relative; }
+.ms-xhair::before, .ms-xhair::after {
+  content: ""; position: absolute; width: 9px; height: 9px; pointer-events: none;
+  opacity: .5; border-color: var(--c-textDim);
+}
+.ms-xhair::before { top: 0; left: 0;  border-top: 1px solid; border-left: 1px solid; }
+.ms-xhair::after  { bottom: 0; right: 0; border-bottom: 1px solid; border-right: 1px solid; }
+
+/* ── Microinteracciones ──────────────────────────────────────────────────────
+   Transiciones cortas y una sola curva para toda la app. 160 ms es el punto
+   donde se percibe como respuesta y no como animación: por encima de ~250 ms
+   la interfaz empieza a sentirse lenta al navegar rápido.
+
+   Se listan las propiedades en vez de usar `all`: con `all`, cualquier cambio
+   de layout entra en la transición y produce arrastres raros al redimensionar.
+
+   El bloque de prefers-reduced-motion que hay más arriba ya las neutraliza
+   para quien lo pida, así que esto no necesita su propia excepción. */
+button, a, [role="tab"], [role="button"] {
+  transition: background-color .16s ease, border-color .16s ease,
+              color .16s ease, opacity .16s ease;
+}
+
+/* ── Tarjeta ─────────────────────────────────────────────────────────────────
+   El filo usa --c-lineSubtle, el token decorativo: la tarjeta ya se identifica
+   por su superficie y el borde solo la remata. Los controles llevan --c-line,
+   que sí mantiene 3:1 (ver tokens.js). */
+.ms-card {
+  background: var(--c-surface2);
+  border: 1px solid var(--c-lineSubtle);
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.ms-card:hover {
+  background: var(--c-surface3);
+  border-color: var(--c-line);
+}
+
+/* La elevación al pasar por encima se aplica SOLO con ratón. En táctil el
+   estado hover se queda pegado tras tocar, y una tarjeta que se levanta y no
+   vuelve a bajar parece un fallo. */
+@media (hover: hover) and (pointer: fine) {
+  .ms-card:hover { transform: translateY(-1px); }
+}
+
+/* ── Números de tabla ────────────────────────────────────────────────────────
+   Ancho tabular para que las cifras no bailen al actualizarse: sin esto, en
+   una clasificación que cambia los dígitos tienen anchos distintos y las
+   columnas se mueven solas. */
+.ms-num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1; }
+
+/* ── Cristal ─────────────────────────────────────────────────────────────────
+   Para barras flotantes sobre contenido. El color de respaldo va primero y es
+   casi opaco: si el navegador no soporta backdrop-filter —o lo desactiva por
+   ahorro de batería— el contenido de debajo se transparentaría y el texto
+   quedaría ilegible. */
+.ms-glass {
+  background: color-mix(in srgb, var(--c-surface) 92%, transparent);
+  border-color: var(--c-lineSubtle);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .ms-glass {
+    background: color-mix(in srgb, var(--c-surface) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+}
