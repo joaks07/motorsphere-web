@@ -192,7 +192,7 @@ export default {
   "standings.temporada.aria": "Saison",
   "standings.temporada.errorArchivo": "Impossible de charger cette saison. Réessayez dans un instant.",
   "standings.temporada.sinArchivoTitulo": "Pas de classement {anio}",
-  "standings.temporada.sinArchivoDetalle": "Nous n'avons pas le classement final de cette catégorie pour cette année. Le champion figure dans l'onglet Historique.",
+  "standings.temporada.sinArchivoDetalle": "Nous n'avons pas le classement final de cette catégorie pour cette année.",
   "standings.temporada.sinParrillaTitulo": "Grille {anio} pas encore publiée",
   "standings.temporada.sinParrillaDetalle": "Elle apparaîtra ici dès que la liste des engagés de la catégorie sera confirmée.",
   "standings.temporada.parrilla": "Grille {anio}",
