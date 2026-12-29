@@ -102,6 +102,19 @@ export default function AccountSheet({ onClose, prefs, setPrefs, isDark, toggleT
   );
 }
 
+// A nivel de módulo (no dentro del render de AccountTab): si se definiera
+// dentro, React vería un componente nuevo en cada render, lo remontaría y
+// el role="alert" podría anunciar el mismo error más de una vez.
+function FieldError({ campo, tocado, errores, t }) {
+  if (!tocado[campo] || !errores[campo]) return null;
+  return (
+    <div id={`err-${campo}`} role="alert"
+      style={{ fontSize:11, color:"var(--c-red)", marginTop:4 }}>
+      {t(errores[campo], { min: MIN_PASSWORD })}
+    </div>
+  );
+}
+
 // ── Pestaña Cuenta ────────────────────────────────────────────────────────────
 function AccountTab({ auth, prefs, setPrefs, t }) {
   const perfil = useProfile(auth.user);
@@ -180,13 +193,6 @@ function AccountTab({ auth, prefs, setPrefs, t }) {
       return r;
     });
   };
-
-  const Error = ({ campo }) => (tocado[campo] && errores[campo])
-    ? <div id={`err-${campo}`} role="alert"
-        style={{ fontSize:11, color:"var(--c-red)", marginTop:4 }}>
-        {t(errores[campo], { min: MIN_PASSWORD })}
-      </div>
-    : null;
 
   if (auth.status === "disabled") return (
     <>
@@ -293,7 +299,7 @@ function AccountTab({ auth, prefs, setPrefs, t }) {
             aria-describedby={tocado.nombre && errores.nombre ? "err-nombre" : undefined}
             onBlur={alSalir("nombre")}
             onChange={e => setName(e.target.value)} />
-          <Error campo="nombre" /></>)}
+          <FieldError campo="nombre" tocado={tocado} errores={errores} t={t} /></>)}
 
         <Label>{t("account.email")}</Label>
         <input style={inputStyle} type="email" value={email} required
@@ -302,7 +308,7 @@ function AccountTab({ auth, prefs, setPrefs, t }) {
           aria-describedby={tocado.email && errores.email ? "err-email" : undefined}
           onBlur={alSalir("email")}
           onChange={e => setEmail(e.target.value)} />
-        <Error campo="email" />
+        <FieldError campo="email" tocado={tocado} errores={errores} t={t} />
 
         {mode !== "reset" && (<><Label>{t("account.password")}</Label>
           <input style={inputStyle} type="password" value={pass} required
@@ -312,7 +318,7 @@ function AccountTab({ auth, prefs, setPrefs, t }) {
             aria-describedby={tocado.pass && errores.pass ? "err-pass" : undefined}
             onBlur={alSalir("pass")}
             onChange={e => setPass(e.target.value)} />
-          <Error campo="pass" />
+          <FieldError campo="pass" tocado={tocado} errores={errores} t={t} />
           {mode === "register" && !errores.pass && (
             <div style={{ fontSize:11, color:"var(--c-textMuted)", marginTop:4 }}>
               {t("valida.passPista", { min: MIN_PASSWORD })}
